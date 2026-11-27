@@ -56,7 +56,7 @@ export function buildApprovalMessage(item, context) {
   if (item.kind === 'idea') {
     return [
       '[DAILY APPROVAL]',
-      '用户在 dsh-daily 日报里批准了这个新方向。请按下面的契约独立做完并发布，不要中途停下来问。',
+      '用户在 dsh-plugin-daily 日报里批准了这个新方向。请按下面的契约独立做完并发布，不要中途停下来问。',
       '',
       '## 已批准的方向',
       '标题：' + String(item.title || '(未命名)'),
@@ -78,7 +78,7 @@ export function buildApprovalMessage(item, context) {
   const sourceUrl = String(item.basedOnUrl || '').trim()
   return [
     '[DAILY APPROVAL]',
-    '用户在 dsh-daily 日报里批准了这个改进方向。请按下面的契约独立做完并发布，不要中途停下来问。',
+    '用户在 dsh-plugin-daily 日报里批准了这个改进方向。请按下面的契约独立做完并发布，不要中途停下来问。',
     '',
     '## 改进目标',
     '原版（别人已发布的）：' + source + (sourceUrl.length > 0 ? '  ' + sourceUrl : ''),
@@ -118,15 +118,18 @@ export function buildApprovalMessage(item, context) {
  *
  * Evidence: a full scan of all 24 session logs found **zero** `kind:"plugin"` rows
  * (the message never reached disk) while `~/.dsh/daily/approvals.jsonl` held a
- * `delivered: true` record. DSH's own v3→v4 migration maps `plugin: 'daily'` to
- * `plugin:daily`, which is why we spell it the same way here.
+ * `delivered: true` record. DSH's own v3→v4 migration maps the old
+ * `{ kind: 'plugin', plugin: 'x' }` wrapper onto `plugin:x`; we use the same
+ * namespace but spell our own producer after the package
+ * (`plugin:dsh-plugin-daily`), so a session log says which plugin wrote the
+ * message without a lookup table.
  */
 export function buildUserMessage(text, plugin, id) {
   return {
     id: id,
     role: 'user',
     content: [{ type: 'text', text: text }],
-    source: { kind: 'plugin:' + String(plugin || 'daily') },
+    source: { kind: 'plugin:' + String(plugin || 'dsh-plugin-daily') },
   }
 }
 
@@ -141,7 +144,7 @@ export function buildUserMessage(text, plugin, id) {
  */
 export async function deliverToAgent(agents, text, options) {
   const settings = options || {}
-  const plugin = settings.plugin || 'daily'
+  const plugin = settings.plugin || 'dsh-plugin-daily'
 
   if (agents === undefined || agents === null || typeof agents.roots !== 'function') {
     return { delivered: false, reason: 'no-agents-service' }

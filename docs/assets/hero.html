@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>dsh-plugin-daily · hero</title>
+<!--
+  README 头图。里面只有两张真实渲染的截图（docs/screenshots/current/panel-light.png 与
+  phone-light.png），本页只负责排版：留白、描边、圆角与两行小标签。不画假界面、不写
+  假数据——想看产品长什么样，就是这两张图。由 scripts/make-hero.mjs 无头渲染成
+  docs/assets/hero.png（DPR2）。
+-->
+<style>
+  :root {
+    --canvas: #f4f4f2;
+    --surface: #ffffff;
+    --border: #e4e4e0;
+    --text: #3d3d3a;
+    --muted: #8b8b85;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1280px;
+    height: 800px;
+    background: var(--canvas);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .stage {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+  }
+  figure { margin: 0; display: flex; flex-direction: column; gap: 16px; }
+  .frame {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(24, 24, 22, 0.04), 0 8px 24px rgba(24, 24, 22, 0.06);
+  }
+  .frame img { display: block; width: 100%; height: auto; }
+  .desktop .frame { width: 800px; }
+  .phone .frame { width: 304px; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <figure class="desktop">
+      <div class="frame"><img src="../screenshots/current/panel-light.png" alt="桌面宽度（1280）下的日报面板：标题行、指标条、今日一句话与改进项列表"></div>
+    </figure>
+    <figure class="phone">
+      <div class="frame"><img src="../screenshots/current/phone-light.png" alt="窄屏（390）下的同一套界面：标题与按钮折行、条目元信息换行不溢出"></div>
+    </figure>
+  </div>
+</body>
+</html>

@@ -142,7 +142,7 @@ export async function spawnSession(services, request) {
   if (contract.trim().length === 0) return { spawned: false, title: title, reason: 'empty-contract' }
 
   const cwd = String(req.cwd === undefined || req.cwd === null ? '' : req.cwd).trim()
-  const pluginName = req.plugin === undefined ? 'daily' : req.plugin
+  const pluginName = req.plugin === undefined ? 'dsh-plugin-daily' : req.plugin
   const messageId = 'daily-spawn-' + String(req.now === undefined ? Date.now() : req.now)
   // The factory path must mint its own identity: `CreateAgentOptions.sessionId`
   // is required at runtime even where the declared type makes it look optional.

@@ -19,7 +19,7 @@ const client = require('../src/client.cjs')
 Module.prototype.require = originalRequire
 
 test('the client half exports the cordis contract the harness reads', () => {
-  assert.equal(client.name, 'dsh-daily')
+  assert.equal(client.name, 'dsh-plugin-daily')
   assert.deepEqual(client.inject, ['slots'])
   assert.equal(typeof client.apply, 'function')
 })

@@ -1,4 +1,4 @@
-// Client styles for dsh-daily.
+// Client styles for dsh-plugin-daily.
 //
 // Colours are built with color-mix() against currentColor and low-alpha
 // accents, so the panel inherits the host theme instead of fighting it. No

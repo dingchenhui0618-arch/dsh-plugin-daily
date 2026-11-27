@@ -1,0 +1,611 @@
+{
+  "config": {
+    "hour": 11,
+    "minute": 0,
+    "maxImprovements": 10,
+    "maxIdeas": 3,
+    "maxTokens": 16000,
+    "corpusPath": "~/…/daily/corpus.csv",
+    "reportsDir": "~/…/daily/reports",
+    "profileName": "desktop",
+    "marketSource": "https://awesome-dsh-plugin.com/catalog.json"
+  },
+  "market": {
+    "status": "cache",
+    "source": "https://awesome-dsh-plugin.com/catalog.json",
+    "sourceDate": "2026-11-26",
+    "withDownloads": 6944,
+    "withStars": 8021,
+    "total": 13445,
+    "ageMs": 8473702,
+    "warning": "",
+    "using": "market",
+    "at": "2026-11-27T05:21:15.226Z"
+  },
+  "status": {
+    "running": false,
+    "lastRunAt": 1795756875148,
+    "nextRunAt": 1795834800000,
+    "seen": 478,
+    "pending": 0
+  },
+  "today": {
+    "date": "2026-11-27",
+    "generatedAt": "2026-11-27T05:22:47.824Z",
+    "trigger": "manual",
+    "model": "chenyuzhiyun/deepseek-flash",
+    "corpus": {
+      "path": "https://awesome-dsh-plugin.com/catalog.json",
+      "total": 13445,
+      "source": "market"
+    },
+    "market": {
+      "status": "cache",
+      "source": "https://awesome-dsh-plugin.com/catalog.json",
+      "sourceDate": "2026-11-26",
+      "withDownloads": 6944,
+      "withStars": 8021,
+      "ranked": 12961,
+      "ageMs": 8473702,
+      "warning": ""
+    },
+    "pool": {
+      "size": 60,
+      "stats": {
+        "total": 13445,
+        "droppedInvalid": 0,
+        "droppedInstalled": 30,
+        "droppedSeen": 454,
+        "droppedDuplicate": 0,
+        "ranked": 12961,
+        "picked": 60
+      }
+    },
+    "improvements": [
+      {
+        "basedOn": "wnluo/dsh-mobile-plugin",
+        "basedOnName": "dsh-mobile-plugin",
+        "basedOnUrl": "https://github.com/wnluo/dsh-mobile-plugin",
+        "category": "Remote & Mobile",
+        "desc": "The DeepSeek Harness app lets you use the DeepSeek Harness on this computer or server from your phone. Phones and tablets both work, on Android and iOS. On your phone you can keep chatting, look at files and manage plugi…",
+        "title": "dsh-mobile-gate",
+        "type": "工具",
+        "delta": "原版把手机做成远程操作端，手机端能触发的动作和桌面端一样；改成加一层「手机只批不干」的审批闸口：桌面侧凡是命中发布、删除、推送、凭据类工具调用，先在手机推送一张卡片（命令原文、受影响路径清单、diff 摘要、默认 5 分钟超时拒绝），手机上只有「批准 / 拒绝 / 查看原始 diff」三个动作，任何写作类新指令在手机端一律不可发起。",
+        "why": "他反复强调 safe approval gates 和「不确认不发布」，手机在家用 Wi‑Fi 时正适合只做批准而不下新指令。",
+        "gap": "原版覆盖远程会话延续、文件浏览与插件管理，缺的是协议层的「手机在环审批」与手机端权限封顶，也没有超时默认拒绝语义。",
+        "evidence": "wnluo/dsh-mobile-plugin",
+        "effort": "2-3天",
+        "verified": true
+      },
+      {
+        "basedOn": "overflow7782/dsh-plugin-novel-reader",
+        "basedOnName": "dsh-plugin-novel-reader",
+        "basedOnUrl": "https://github.com/overflow7782/dsh-plugin-novel-reader",
+        "category": "Just for Fun",
+        "desc": "An offline novel reader: imports .txt and .epub into the right sidebar, shows the chapter being read in a resizable peek window above the composer, and resumes each book at the paragraph and in-paragraph position it was …",
+        "title": "dsh-novel-loud",
+        "type": "趣味",
+        "delta": "原版是纯静默阅读，断点只记到段落与段内偏移；改成给同一本书加一条朗读轨：按句切分当前章节，调用本地 TTS CLI 生成音频并按 (书, 章, 句号) 缓存，播放游标与阅读断点共用同一坐标系——听到第 37 句关掉声音再打开阅读就停在第 37 句，反向亦然，未安装 TTS 时明确降级为静默并提示。",
+        "why": "他做音频与短剧物料、通勤走路时间长，能把正在读的 .txt/.epub 或自己的文稿直接变成可听内容。",
+        "gap": "原版只覆盖视觉阅读与位置续读，没有音频渲染、缓存策略，也没有「听读同一游标」的对齐。",
+        "evidence": "overflow7782/dsh-plugin-novel-reader",
+        "effort": "1天",
+        "verified": true
+      },
+      {
+        "basedOn": "harm0ny-ai/dsh-video2agent--packages-dsh-video2agent",
+        "basedOnName": "dsh-video2agent#dsh-video2agent",
+        "basedOnUrl": "https://github.com/harm0ny-ai/dsh-video2agent--packages-dsh-video2agent",
+        "category": "Vision & Multimodal",
+        "desc": "Bilibili/Douyin favorites gathering dust? Want your agent to gain video retrieval and understanding? Choose Video2Agent! One-click install gives your agent top-tier video understanding and turns online video into an info…",
+        "title": "dsh-video-cite",
+        "type": "多媒体",
+        "delta": "原版把 B站/抖音视频转成「信息」；改成每条结论必须带证据三元组 (视频ID, 时间码, 关键帧文件)，关键帧落进仓库 assets/，并生成一个本地 HTML 时间码索引页，点时间码可回到原视频位置，每条结论显式标注「机器理解 / 已人工核对」。",
+        "why": "他的短剧与 B站 素材需要区分原创与参考、需要逐条复核，这样他对 AI 总结的信任度可控。",
+        "gap": "原版解决「能检索、能理解」，没解决「结论可回链、可被人工逐条确认」。",
+        "evidence": "harm0ny-ai/dsh-video2agent--packages-dsh-video2agent",
+        "effort": "2-3天",
+        "verified": true
+      },
+      {
+        "basedOn": "literaf/dsh-plotfig",
+        "basedOnName": "dsh-plotfig",
+        "basedOnUrl": "https://github.com/literaf/dsh-plotfig",
+        "category": "Vision & Multimodal",
+        "desc": "Create scientific illustrations through AI4Scholar, edit images and recognized text on conversation or standalone canvases, split layers, and export PNG, PDF or layered PSD, with SVG export for text-and-shape boards.",
+        "title": "dsh-plotfig-proof",
+        "type": "多媒体",
+        "delta": "原版的 SVG 导出只负责导出文字与形状板；改成给导出加一道确定性校验回路：导出后用本地 headless 渲染同一 SVG 到固定视口 PNG，与画布截图做像素 diff，标出字体回退、文本溢出、线宽随缩放漂移三类问题，输出差异图与问题清单；字体缺失时直接拒绝导出而不是静默替换。",
+        "why": "他的视觉交付底线是「必须交真实渲染截图、交付前自己先看图」，这张校验图能直接进 docs/ 被 README 引用。",
+        "gap": "原版做到画布编辑与 PNG/PDF/PSD/SVG 多格式导出，没有导出后自检，字体回退只能靠肉眼发现。",
+        "evidence": "literaf/dsh-plotfig",
+        "effort": "2-3天",
+        "verified": true
+      },
+      {
+        "basedOn": "omsociety/dsh-xiaoai-bridge",
+        "basedOnName": "dsh-xiaoai-bridge",
+        "basedOnUrl": "https://github.com/omsociety/dsh-xiaoai-bridge",
+        "category": "Voice & Audio",
+        "desc": "Plugin that turns a XiaoAI (Xiaomi) smart speaker into a voice assistant: hosts the local bridge process, listens for the wake word, runs speech recognition (ASR / STT) on what you say, keeps the conversation in the host…",
+        "title": "dsh-speaker-gate",
+        "type": "多媒体",
+        "delta": "原版是单向输入：音箱当麦克风，唤醒词加 ASR 把话送进 DSH；改成补一条下行播报轨：把「完成 / 待确认 / 失败」三类事件按模板 TTS 播报到指定音箱，带免打扰时段、只在该工作区活跃时播报、播报内容脱敏（不读文件路径与密钥），并且默认只播报不接收任何语音指令，语音指令需显式开关。",
+        "why": "他在本机长时间跑编译、导出、渲染，音箱播报让他不必盯屏；默认关闭指令输入与脱敏符合他对凭据的谨慎。",
+        "gap": "原版把音箱当输入设备，缺输出通道，缺免打扰与脱敏策略，也没有语音指令的默认拒绝。",
+        "evidence": "omsociety/dsh-xiaoai-bridge",
+        "effort": "1天",
+        "verified": true
+      },
+      {
+        "basedOn": "yuanzephyr920-oss/dsh-om-messiah",
+        "basedOnName": "dsh-om-messiah",
+        "basedOnUrl": "https://github.com/yuanzephyr920-oss/dsh-om-messiah",
+        "category": "Just for Fun",
+        "desc": "Rewrites every prompt into a Mechanicus prayer before the model sees it, then lets you pick prayer or original to send.",
+        "title": "dsh-prayer-glossary",
+        "type": "趣味",
+        "delta": "原版把所有 prompt 无差别改写成机械神教祷文再让你二选一发送；改成加一张术语豁免表与逐词 diff 预览：项目名、函数名、文件路径、产品与客户名、中英混排专有词按表保持原样，发送前给出原文/祷文双栏逐词高亮差异，一键回滚到原文并把该次改写记为「未采用」。",
+        "why": "他常在中文项目里带英文字段名和专有名词下指令，被祷文改写会直接带偏语义；这插件本身也是他会玩的那一类趣味。",
+        "gap": "原版只有全量重写加二选一，没有术语保护，没有可复核的差异视图与回滚记录。",
+        "evidence": "yuanzephyr920-oss/dsh-om-messiah",
+        "effort": "1天",
+        "verified": true
+      },
+      {
+        "basedOn": "iroha1145/dsh-modern-ui--packages-modern-ui",
+        "basedOnName": "dsh-modern-ui#modern-ui",
+        "basedOnUrl": "https://github.com/iroha1145/dsh-modern-ui--packages-modern-ui",
+        "category": "Themes & Appearance",
+        "desc": "Replacement web interface for the unmodified official DSH release: collapsible reasoning groups, a turn timeline with adjustable reading width, cards for tool calls, a model and reasoning-effort picker, an Agents view th…",
+        "title": "dsh-skin-contract",
+        "type": "外观",
+        "delta": "原版是一套替换式 Web 界面；改成把它做成可校验的皮肤宿主：任何皮肤必须声明六色 token (bg/surface/border/text/muted/accent) 与 4/8pt 间距阶，缺 token 或出现非栅格数值直接拒绝加载并在面板列出违规项，同时提供 token JSON 导入导出与「同页两套 token 切换截图」脚本。",
+        "why": "他给自己定过「颜色先 token 后动手、间距只走 4/8pt」的硬底线，这套宿主把底线变成机器检查，也让他的皮肤资产能在多个 UI 插件间复用。",
+        "gap": "原版只是「换一套界面」，没有 token 契约、没有违规检测、皮肤不可导出复用。",
+        "evidence": "iroha1145/dsh-modern-ui--packages-modern-ui",
+        "effort": "2-3天",
+        "verified": true
+      },
+      {
+        "basedOn": "skywingdn/dsh-fairy-zzz",
+        "basedOnName": "dsh-fairy-zzz",
+        "basedOnUrl": "https://github.com/skywingdn/dsh-fairy-zzz",
+        "category": "Themes & Appearance",
+        "desc": "Started from AssassinVIX/fairy-zzz-plugin. The eye badge artwork and motion geometry come from Chengzhibense/Fairy-DSH. This plugin builds on that base with further changes and development, and delivers major performance…",
+        "title": "dsh-eye-budget",
+        "type": "外观",
+        "delta": "原版是一个持续跑动效的眼珠挂件；改成给它加帧预算与静止语义：用 IntersectionObserver 在不可见时把动画降到 0 fps，尊重 prefers-reduced-motion 切到静态帧，并给一块可见仪表（实际 fps、每帧耗时、当前是否降级）与面板总开关。",
+        "why": "他常一边跑渲染/导出一边开着界面，装饰动效抢 CPU 是真实代价；仪表让他能截图证明「这版不抢资源」。",
+        "gap": "原版主打美术与运动几何加性能改进，但没有可见的资源账，也没有系统级降级（不可见暂停、reduced-motion）。",
+        "evidence": "skywingdn/dsh-fairy-zzz",
+        "effort": "1天",
+        "verified": true
+      },
+      {
+        "basedOn": "drscrewdriver/dsh-bash-terminal-ts",
+        "basedOnName": "dsh-bash-terminal-ts",
+        "basedOnUrl": "https://github.com/drscrewdriver/dsh-bash-terminal-ts",
+        "category": "Tools & Capabilities",
+        "desc": "Shell tool with four Windows backends (PowerShell / Git Bash / WSL / MSYS2) plus an interactive PTY terminal; the MSYS2 backend starts bash.exe with -lc so /etc/profile puts /usr/bin and /mingw64/bin on PATH, and injects…",
+        "title": "dsh-shell-normalize",
+        "type": "工具",
+        "delta": "原版已经把四个 Windows 后端与 MSYS2 的 PATH 注入做扎实；改成补一层输出规范化与账本：自动探测并转码 GBK / UTF-8(含 BOM) 输出，剥离 PowerShell 进度条与 ANSI 抖动，把每次命令的后端、退出码、耗时、输出字节数写进本地 ledger，输出被截断时明确标注截断位置而不是静默丢尾部。",
+        "why": "他主要在 Windows/PowerShell 上工作，中文路径与中文输出乱码、进度条刷屏是日常痛点，账本还能和已有的耗时/成本视图对齐时间线。",
+        "gap": "原版强在后端启动与 PATH 处理，对输出编码、进度条噪声、截断语义没有承诺。",
+        "evidence": "drscrewdriver/dsh-bash-terminal-ts",
+        "effort": "1天",
+        "verified": true
+      },
+      {
+        "basedOn": "qcwygm/dsh-config-sync",
+        "basedOnName": "dsh-config-sync",
+        "basedOnUrl": "https://github.com/qcwygm/dsh-config-sync",
+        "category": "Git & Code Review",
+        "desc": "Sync your DSH setup across machines: see at a glance how this machine differs from the cloud config repo — changed files, commits ahead or behind, sessions and skills not synced yet — then generate the push, pull and res…",
+        "title": "dsh-config-guard",
+        "type": "工具",
+        "delta": "原版比对本机与云端配置仓库差异后生成 push/pull 命令让你自己跑；改成在生成命令之前加两道闸：内容分级白名单（skills / presets / 键位 / 面板设置可同步，sessions、凭据、工作区路径默认排除且需逐项显式打开），以及密钥扫描（API key、token、私钥、账号名命中即阻断并输出命中位置），pull 侧加 dry-run 与「本次会被覆盖的本地文件」清单。",
+        "why": "他反复要求绝不发布私有源码、凭据或客户资产，而配置同步正是最容易顺手把 key 推上去的入口。",
+        "gap": "原版做到差异可视化与命令生成，没有内容分级、没有密钥闸口，pull 之前也没有覆盖预览。",
+        "evidence": "qcwygm/dsh-config-sync",
+        "effort": "1天",
+        "verified": true
+      }
+    ],
+    "ideas": [
+      {
+        "title": "dsh-shell-race",
+        "type": "游戏",
+        "oneLiner": "同一段脚本在 PowerShell / Git Bash / WSL / MSYS2 四个后端并发执行，按真实耗时、退出码与输出编码正确性排名，成绩存本地排行榜，可以截图给人看。",
+        "gap": "生态里有把四个 Windows 后端做进终端工具的实现，但没有一个把「后端选择」变成可测量、可比较、可玩的赛道；他天天在几套 shell 之间切，成本只能靠感觉。",
+        "evidence": "drscrewdriver/dsh-bash-terminal-ts",
+        "effort": "1天",
+        "verified": true
+      },
+      {
+        "title": "dsh-subtitle-forge",
+        "type": "多媒体",
+        "oneLiner": "从短剧或视频的真实音轨生成逐句字幕（SRT 加双语校对页），每句带置信度与「未确认 / 已核对」状态，绝不把机器识别结果当成已确认台词。",
+        "gap": "候选里有视频理解、语音桥与音频工具，但没有一个把字幕当作需要人工逐句确认、并且要能导回剪辑流程的证据工件。",
+        "evidence": "无直接证据",
+        "effort": "2-3天",
+        "verified": false
+      },
+      {
+        "title": "dsh-demo-script",
+        "type": "传播",
+        "oneLiner": "把项目现场演示写成可复现的剧本：每步声明命令、预期输出与失败降级话术，跑完自动生成一页带真实截图与时间码的证据页，并强制标注 Mock / 原型 / 正式。",
+        "gap": "他反复需要 presentation-ready 的说明并明确标注离线 Mock 证据，但生态里只有账本与回执类插件，没有把「演示过程本身」做成可复现产物的。",
+        "evidence": "无直接证据",
+        "effort": "2-3天",
+        "verified": false
+      }
+    ],
+    "notes": "今天从高安装量的移动端与终端插件里挑出最该补的审批闸口与输出规范化，同时把趣味、外观、多媒体各留了名额——听书游标、术语豁免、音轨字幕这类东西，他大概率当天就能玩上。",
+    "typeCounts": {
+      "工具": 3,
+      "趣味": 2,
+      "多媒体": 4,
+      "外观": 2,
+      "游戏": 1,
+      "传播": 1
+    },
+    "monotone": false,
+    "truncated": false,
+    "salvaged": false,
+    "dropped": {
+      "hallucinated": 0,
+      "noDelta": 0,
+      "hollowDelta": 0,
+      "noWhy": 0,
+      "boilerplateWhy": 0,
+      "malformed": 0,
+      "malformedIdea": 0,
+      "noTitle": 0,
+      "sameName": 0,
+      "duplicate": 0
+    },
+    "parsed": true
+  },
+  "history": [
+    {
+      "date": "2026-11-27",
+      "at": "2026-11-27T05:22:47.824Z",
+      "improvements": 10,
+      "ideas": 3,
+      "model": "chenyuzhiyun/deepseek-flash",
+      "drops": {
+        "hallucinated": 0,
+        "noDelta": 0,
+        "hollowDelta": 0,
+        "noWhy": 0,
+        "boilerplateWhy": 0,
+        "malformed": 0,
+        "malformedIdea": 0,
+        "noTitle": 0,
+        "sameName": 0,
+        "duplicate": 0
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "at": "2026-11-26T03:00:53.521Z",
+      "improvements": 7,
+      "ideas": 3,
+      "model": "chenyuzhiyun/deepseek-flash",
+      "drops": {
+        "hallucinated": 0,
+        "noDelta": 0,
+        "hollowDelta": 0,
+        "noWhy": 0,
+        "boilerplateWhy": 0,
+        "malformed": 0,
+        "malformedIdea": 0,
+        "noTitle": 0,
+        "sameName": 0,
+        "duplicate": 0
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "at": "2026-11-25T03:00:49.576Z",
+      "improvements": 7,
+      "ideas": 3,
+      "model": "chenyuzhiyun/deepseek-flash",
+      "drops": {
+        "hallucinated": 2,
+        "noDelta": 0,
+        "hollowDelta": 0,
+        "noWhy": 0,
+        "boilerplateWhy": 0,
+        "malformed": 0,
+        "malformedIdea": 0,
+        "noTitle": 0,
+        "sameName": 0,
+        "duplicate": 0
+      }
+    },
+    {
+      "date": "2026-11-24",
+      "at": "2026-11-24T03:00:51.179Z",
+      "improvements": 8,
+      "ideas": 3,
+      "model": "chenyuzhiyun/deepseek-flash",
+      "drops": {
+        "hallucinated": 0,
+        "noDelta": 0,
+        "hollowDelta": 0,
+        "noWhy": 0,
+        "boilerplateWhy": 0,
+        "malformed": 0,
+        "malformedIdea": 0,
+        "noTitle": 0,
+        "sameName": 0,
+        "duplicate": 0
+      }
+    },
+    {
+      "date": "2026-11-23",
+      "at": "2026-11-23T03:00:58.701Z",
+      "improvements": 8,
+      "ideas": 3,
+      "model": "chenyuzhiyun/deepseek-flash",
+      "drops": {
+        "hallucinated": 0,
+        "noDelta": 0,
+        "hollowDelta": 0,
+        "noWhy": 0,
+        "boilerplateWhy": 0,
+        "malformed": 0,
+        "malformedIdea": 0,
+        "noTitle": 0,
+        "sameName": 0,
+        "duplicate": 0
+      }
+    },
+    {
+      "date": "2026-11-20",
+      "at": "2026-11-20T03:01:14.273Z",
+      "improvements": 9,
+      "ideas": 2,
+      "model": "chenyuzhiyun/deepseek-flash",
+      "drops": {
+        "hallucinated": 0,
+        "noDelta": 0,
+        "hollowDelta": 0,
+        "noWhy": 0,
+        "boilerplateWhy": 0,
+        "malformed": 0,
+        "malformedIdea": 0,
+        "noTitle": 0,
+        "sameName": 0,
+        "duplicate": 0
+      }
+    },
+    {
+      "date": "2026-11-19",
+      "at": "2026-11-19T03:00:45.068Z",
+      "improvements": 7,
+      "ideas": 3,
+      "model": "chenyuzhiyun/deepseek-flash",
+      "drops": {
+        "hallucinated": 0,
+        "noDelta": 0,
+        "hollowDelta": 0,
+        "noWhy": 0,
+        "boilerplateWhy": 0,
+        "malformed": 0,
+        "malformedIdea": 0,
+        "noTitle": 0,
+        "sameName": 0,
+        "duplicate": 0
+      }
+    },
+    {
+      "date": "2026-11-18",
+      "at": "2026-11-18T03:01:06.964Z",
+      "improvements": 8,
+      "ideas": 3,
+      "model": "chenyuzhiyun/deepseek-flash",
+      "drops": {
+        "hallucinated": 0,
+        "noDelta": 0,
+        "hollowDelta": 0,
+        "noWhy": 0,
+        "boilerplateWhy": 0,
+        "malformed": 0,
+        "malformedIdea": 0,
+        "noTitle": 0,
+        "sameName": 0,
+        "duplicate": 0
+      }
+    },
+    {
+      "date": "2026-11-17",
+      "at": "2026-11-17T03:00:38.932Z",
+      "improvements": 7,
+      "ideas": 3,
+      "model": "chenyuzhiyun/deepseek-flash",
+      "drops": {
+        "hallucinated": 0,
+        "noDelta": 0,
+        "hollowDelta": 0,
+        "noWhy": 0,
+        "boilerplateWhy": 0,
+        "malformed": 0,
+        "malformedIdea": 0,
+        "noTitle": 0,
+        "sameName": 0,
+        "duplicate": 0
+      }
+    },
+    {
+      "date": "2026-11-16",
+      "at": "2026-11-16T03:01:02.588Z",
+      "improvements": 7,
+      "ideas": 3,
+      "model": "chenyuzhiyun/deepseek-flash",
+      "drops": {
+        "hallucinated": 0,
+        "noDelta": 0,
+        "hollowDelta": 0,
+        "noWhy": 0,
+        "boilerplateWhy": 0,
+        "malformed": 0,
+        "malformedIdea": 0,
+        "noTitle": 0,
+        "sameName": 0,
+        "duplicate": 0
+      }
+    },
+    {
+      "date": "2026-11-15",
+      "at": "2026-11-15T03:00:40.748Z",
+      "improvements": 8,
+      "ideas": 2,
+      "model": "chenyuzhiyun/deepseek-flash",
+      "drops": {
+        "hallucinated": 0,
+        "noDelta": 0,
+        "hollowDelta": 0,
+        "noWhy": 0,
+        "boilerplateWhy": 0,
+        "malformed": 0,
+        "malformedIdea": 0,
+        "noTitle": 0,
+        "sameName": 0,
+        "duplicate": 0
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "at": "2026-11-14T03:01:20.034Z",
+      "improvements": 8,
+      "ideas": 3,
+      "model": "chenyuzhiyun/deepseek-flash",
+      "drops": {
+        "hallucinated": 0,
+        "noDelta": 0,
+        "hollowDelta": 0,
+        "noWhy": 0,
+        "boilerplateWhy": 0,
+        "malformed": 0,
+        "malformedIdea": 0,
+        "noTitle": 0,
+        "sameName": 0,
+        "duplicate": 0
+      }
+    }
+  ],
+  "approvals": [
+    {
+      "at": 1795756870359,
+      "label": "idea",
+      "title": "dsh-dub-stage",
+      "spawned": true,
+      "via": "session-controller",
+      "delivered": true,
+      "reason": ""
+    },
+    {
+      "at": 1795756863711,
+      "label": "idea",
+      "title": "dsh-handoff-pack",
+      "spawned": true,
+      "via": "session-controller",
+      "delivered": true,
+      "reason": ""
+    },
+    {
+      "at": 1795756858891,
+      "label": "idea",
+      "title": "dsh-mahjong-solo",
+      "spawned": true,
+      "via": "session-controller",
+      "delivered": true,
+      "reason": ""
+    },
+    {
+      "at": 1794882146180,
+      "label": "idea",
+      "title": "dsh-sfx-pad",
+      "spawned": true,
+      "via": "session-controller",
+      "delivered": true,
+      "reason": ""
+    },
+    {
+      "at": 1794882123763,
+      "label": "improvement",
+      "title": "dsh-fact-lock-rewrite",
+      "spawned": true,
+      "via": "session-controller",
+      "delivered": true,
+      "reason": ""
+    },
+    {
+      "at": 1794882086170,
+      "label": "improvement",
+      "title": "dsh-incident-timeline",
+      "spawned": true,
+      "via": "session-controller",
+      "delivered": true,
+      "reason": ""
+    },
+    {
+      "at": 1794193202384,
+      "label": "idea",
+      "title": "dsh-split-proof",
+      "spawned": true,
+      "via": "session-controller",
+      "delivered": true,
+      "reason": ""
+    },
+    {
+      "at": 1794193192084,
+      "label": "idea",
+      "title": "dsh-tts-blindtest",
+      "spawned": true,
+      "via": "session-controller",
+      "delivered": true,
+      "reason": ""
+    },
+    {
+      "at": 1794193149806,
+      "label": "improvement",
+      "title": "dsh-wechat-draft-gate",
+      "spawned": true,
+      "via": "session-controller",
+      "delivered": true,
+      "reason": ""
+    },
+    {
+      "at": 1793339280249,
+      "label": "idea",
+      "title": "dsh-ps-preflight",
+      "spawned": true,
+      "via": "session-controller",
+      "delivered": true,
+      "reason": ""
+    },
+    {
+      "at": 1793339272398,
+      "label": "idea",
+      "title": "dsh-market-card",
+      "spawned": true,
+      "via": "session-controller",
+      "delivered": true,
+      "reason": ""
+    },
+    {
+      "at": 1793339271741,
+      "label": "idea",
+      "title": "dsh-liars-dice",
+      "spawned": true,
+      "via": "session-controller",
+      "delivered": true,
+      "reason": ""
+    }
+  ]
+}

@@ -89,7 +89,7 @@ function setup(options) {
   // would silently read the real market catalog and every corpus expectation in
   // this file would depend on what happened to be published that day.
   const injected = opts.services === undefined ? { fetch: async function () { throw new Error('offline') } } : opts.services
-  const home = mkdtempSync(join(tmpdir(), 'dsh-daily-host-'))
+  const home = mkdtempSync(join(tmpdir(), 'dsh-plugin-daily-host-'))
   const dataDir = join(home, 'daily')
   mkdirSync(dataDir, { recursive: true })
   const corpusPath = join(dataDir, 'corpus.csv')
@@ -285,10 +285,10 @@ async function waitFor(predicate, label) {
 }
 
 async function runAndWait(built) {
-  const started = await call(built, 'POST', '/dsh-daily/run', {})
+  const started = await call(built, 'POST', '/dsh-plugin-daily/run', {})
   assert.equal(started.status, 202)
   await waitFor(async function () {
-    const state = await call(built, 'GET', '/dsh-daily/state')
+    const state = await call(built, 'GET', '/dsh-plugin-daily/state')
     return state.body.status.running === false ? true : false
   }, 'the daily run to finish')
 }
@@ -300,7 +300,7 @@ function readReport(built) {
 }
 
 test('the plugin declares the name and services the harness expects', () => {
-  assert.equal(name, 'dsh-daily')
+  assert.equal(name, 'dsh-plugin-daily')
   assert.deepEqual(inject, ['timer', 'webServer'])
 })
 
@@ -361,7 +361,7 @@ test('a market failure falls back to the corpus and says which pool it used', as
   assert.equal(report.market.ranked, 0, 'no popularity ordering was applied')
   assert.ok(report.improvements.length >= 1, 'the report is still produced')
 
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.equal(state.body.market.using, 'corpus')
   assert.match(state.body.market.warning, /不可用/)
 })
@@ -369,7 +369,7 @@ test('a market failure falls back to the corpus and says which pool it used', as
 test('apply registers one route and arms a timer without throwing', () => {
   const built = setup()
   assert.equal(built.routes.length, 1)
-  assert.equal(built.routes[0].path, '/dsh-daily')
+  assert.equal(built.routes[0].path, '/dsh-plugin-daily')
   assert.ok(built.timers.length >= 1)
   assert.equal(typeof built.timers[0].fn, 'function')
 })
@@ -380,7 +380,7 @@ test('a webServer that refuses to register does not abort apply', () => {
 
 test('GET state reports config and status before any run', async () => {
   const built = setup()
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.equal(state.status, 200)
   assert.equal(state.body.config.hour, 11)
   assert.equal(state.body.config.maxImprovements, 5)
@@ -446,13 +446,13 @@ test('the model is called with the configured route and the editor system prompt
   assert.equal(call0.model, 'test-model')
   assert.equal(call0.reasoningEffort, 'medium')
   assert.ok(call0.system.includes('每日改进编辑'))
-  assert.equal(call0.messages[0].source.kind, 'plugin:daily')
+  assert.equal(call0.messages[0].source.kind, 'plugin:dsh-plugin-daily')
 })
 
 test('an unreadable model route surfaces as lastError, not a crash', async () => {
   const built = setup({ noLlm: true })
   await runAndWait(built)
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.ok(state.body.status.lastError.includes('no-llm'))
   assert.equal(state.body.today, undefined)
   assert.equal(existsSync(join(built.dataDir, 'reports', dayKey(new Date()) + '.json')), false)
@@ -461,7 +461,7 @@ test('an unreadable model route surfaces as lastError, not a crash', async () =>
 test('a terminating model error chunk surfaces as lastError', async () => {
   const built = setup({ finishError: true })
   await runAndWait(built)
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.ok(state.body.status.lastError.includes('model exploded'))
 })
 
@@ -477,7 +477,7 @@ test('a reply that is not JSON yields an empty report rather than inventing one'
   assert.equal(report.reply.head, '抱歉，我今天不想工作。')
   assert.equal(report.reply.finish, 'stop')
   assert.equal(report.reply.attempts.length, 2, 'it must retry before giving up')
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.ok(state.body.status.lastError.includes('可解析的 JSON'))
 })
 
@@ -491,7 +491,7 @@ test('a first reply that is not JSON is retried, and the retry is the one used',
   assert.equal(report.improvements.length, 1)
   assert.equal(report.improvements[0].basedOn, 'acme/dsh-alpha')
   assert.equal(report.reply.attempts.length, 2)
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.equal(state.body.status.lastError, undefined, 'a recovered run must not report a failure')
 })
 
@@ -534,7 +534,7 @@ test('a second reply that is still narrow keeps its content instead of losing th
   assert.equal(report.improvements.length, 1)
   assert.equal(report.ideas.length, 1)
   assert.deepEqual(report.typeCounts, { 工具: 2 })
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.equal(state.body.status.lastError, undefined, 'a narrow report is not a failure')
 })
 
@@ -554,7 +554,7 @@ test('a report that omits type is accepted without burning a second call', async
 test('a reply truncated by the token budget is a failure, not a quiet day', async () => {
   const built = setup({ finishLength: true })
   await runAndWait(built)
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.ok(state.body.status.lastError.includes('length'), 'got: ' + state.body.status.lastError)
   assert.equal(state.body.today.parsed, false)
   assert.equal(state.body.today.reply.finish, 'length')
@@ -591,7 +591,7 @@ test('a truncated reply keeps every item that finished instead of losing the day
   assert.equal(report.parsed, true)
   assert.ok(report.improvements.length >= 1)
 
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.equal(state.body.status.lastError, undefined, 'a recovered run is not a failure')
 
   // The retry must ask for something that fits, not repeat the same request.
@@ -616,7 +616,7 @@ test('when the retry is worse, the salvaged first reply is what survives', async
 
   // Salvaged content is real, so the run is not reported as a failure — but the
   // truncation is recorded rather than hidden behind a full-looking report.
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.equal(state.body.status.lastError, undefined)
   assert.equal(state.body.today.truncated, true)
 })
@@ -627,7 +627,7 @@ test('a truncation that recovers nothing is still an honest failure', async () =
     finishKinds: ['max-tokens', 'max-tokens'],
   })
   await runAndWait(built)
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.equal(state.body.today.parsed, false)
   assert.equal(state.body.today.improvements.length, 0)
   assert.ok(state.body.status.lastError.includes('max-tokens'))
@@ -645,7 +645,7 @@ test('a complete reply is not retried and is not marked truncated', async () => 
 
 test('the state echoes maxTokens, because it is the knob that fixes a truncation', async () => {
   const built = setup()
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.equal(state.body.config.maxTokens, 16000)
 })
 
@@ -661,7 +661,7 @@ test('an idea proposed once is fed back so it is not proposed again', async () =
 test('approving an idea hands over the new-direction contract', async () => {
   const built = setup()
   await runAndWait(built)
-  const result = await call(built, 'POST', '/dsh-daily/approve', { title: 'dsh-queue' })
+  const result = await call(built, 'POST', '/dsh-plugin-daily/approve', { title: 'dsh-queue' })
   assert.equal(result.status, 200)
   assert.equal(result.body.delivered, true)
   // A new session, not the one that was already open.
@@ -680,7 +680,7 @@ test('approving an idea hands over the new-direction contract', async () => {
 test('approving an unknown target is refused', async () => {
   const built = setup()
   await runAndWait(built)
-  const result = await call(built, 'POST', '/dsh-daily/approve', { title: 'not-a-real-idea' })
+  const result = await call(built, 'POST', '/dsh-plugin-daily/approve', { title: 'not-a-real-idea' })
   assert.equal(result.status, 404)
   assert.equal(result.body.error, 'unknown-approval-target')
 })
@@ -688,7 +688,7 @@ test('approving an unknown target is refused', async () => {
 test('approving an improvement hands it over with the hard gates attached', async () => {
   const built = setup({ config: { projectsRoot: 'D:\\Projects' } })
   await runAndWait(built)
-  const result = await call(built, 'POST', '/dsh-daily/approve', { title: 'dsh-prepush-guard' })
+  const result = await call(built, 'POST', '/dsh-plugin-daily/approve', { title: 'dsh-prepush-guard' })
   assert.equal(result.status, 200)
   assert.equal(result.body.ok, true)
   assert.equal(result.body.delivered, true)
@@ -712,7 +712,7 @@ test('approving an improvement hands it over with the hard gates attached', asyn
 test('approving by its source repo hands over the same contract', async () => {
   const built = setup()
   await runAndWait(built)
-  const result = await call(built, 'POST', '/dsh-daily/approve', { basedOn: 'acme/dsh-alpha' })
+  const result = await call(built, 'POST', '/dsh-plugin-daily/approve', { basedOn: 'acme/dsh-alpha' })
   assert.equal(result.body.delivered, true)
   const text = built.createdFollowups[0].content[0].text
   assert.ok(text.includes('独立实现，不要 fork'))
@@ -726,7 +726,7 @@ test('with a session controller the window is attached to the project workspace'
     config: { projectsRoot: 'D:\\Projects' },
   })
   await runAndWait(built)
-  const result = await call(built, 'POST', '/dsh-daily/approve', { title: 'dsh-prepush-guard' })
+  const result = await call(built, 'POST', '/dsh-plugin-daily/approve', { title: 'dsh-prepush-guard' })
   assert.equal(result.body.spawned, true)
   assert.equal(result.body.sessionId, 'session-ctrl-1')
   // Same call the GUI's own 「新会话」 button makes: workspaceId, not cwd.
@@ -739,8 +739,8 @@ test('with a session controller the window is attached to the project workspace'
 
 test('a second click on the same item does not open a second window', async () => {  const built = setup()
   await runAndWait(built)
-  const first = await call(built, 'POST', '/dsh-daily/approve', { title: 'dsh-prepush-guard' })
-  const second = await call(built, 'POST', '/dsh-daily/approve', { title: 'dsh-prepush-guard' })
+  const first = await call(built, 'POST', '/dsh-plugin-daily/approve', { title: 'dsh-prepush-guard' })
+  const second = await call(built, 'POST', '/dsh-plugin-daily/approve', { title: 'dsh-prepush-guard' })
   assert.equal(first.body.spawned, true)
   assert.equal(second.body.spawned, true)
   assert.equal(second.body.replayed, true)
@@ -751,14 +751,14 @@ test('a second click on the same item does not open a second window', async () =
 test('a failure to open a session is reported, never retried behind the user', async () => {
   const built = setup({ createThrows: true })
   await runAndWait(built)
-  const result = await call(built, 'POST', '/dsh-daily/approve', { title: 'dsh-prepush-guard' })
+  const result = await call(built, 'POST', '/dsh-plugin-daily/approve', { title: 'dsh-prepush-guard' })
   assert.equal(result.body.ok, true)
   assert.equal(result.body.spawned, false)
   assert.equal(result.body.delivered, false)
   assert.ok(String(result.body.reason).startsWith('create-failed'))
   assert.equal(built.createdFollowups.length, 0)
 
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.equal(state.body.status.pending, 0)
   assert.equal(state.body.approvals[0].delivered, false)
   assert.equal(
@@ -770,7 +770,7 @@ test('a failure to open a session is reported, never retried behind the user', a
 
 test('skipping a plugin removes it from future pools', async () => {
   const built = setup()
-  const result = await call(built, 'POST', '/dsh-daily/skip', { repo: 'acme/dsh-beta' })
+  const result = await call(built, 'POST', '/dsh-plugin-daily/skip', { repo: 'acme/dsh-beta' })
   assert.equal(result.body.ok, true)
   await runAndWait(built)
   assert.ok(!built.prompts[0].messages[0].content[0].text.includes('acme/dsh-beta'))
@@ -778,20 +778,20 @@ test('skipping a plugin removes it from future pools', async () => {
 
 test('unknown methods and verbs are rejected cleanly', async () => {
   const built = setup()
-  const unknown = await call(built, 'POST', '/dsh-daily/nonsense', {})
+  const unknown = await call(built, 'POST', '/dsh-plugin-daily/nonsense', {})
   assert.equal(unknown.status, 404)
-  const wrongVerb = await call(built, 'DELETE', '/dsh-daily/state')
+  const wrongVerb = await call(built, 'DELETE', '/dsh-plugin-daily/state')
   assert.equal(wrongVerb.status, 405)
 })
 
 test('state survives a reload from disk', async () => {
   const built = setup()
   await runAndWait(built)
-  const first = await call(built, 'GET', '/dsh-daily/state')
+  const first = await call(built, 'GET', '/dsh-plugin-daily/state')
 
   // A fresh apply() over the same data directory, as after a harness restart.
   const reloaded = setup({ config: { dataDir: built.dataDir, corpusPath: built.corpusPath, dshHome: built.home, codexHome: built.home } })
-  const second = await call(reloaded, 'GET', '/dsh-daily/state')
+  const second = await call(reloaded, 'GET', '/dsh-plugin-daily/state')
   assert.equal(second.body.status.seen, first.body.status.seen)
   assert.ok(second.body.today !== undefined, 'today s report should be re-read from disk')
   assert.ok(second.body.history.length >= 1)
@@ -801,20 +801,20 @@ test('per-machine settings live in config.json, outside the repository', async (
   // hour/minute are not passed explicitly here, so they can only come from the
   // file — which is exactly the path a real installation takes.
   const built = setup({ localConfig: { hour: 7, minute: 30 } })
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.equal(state.body.config.hour, 7)
   assert.equal(state.body.config.minute, 30)
 })
 
 test('explicit config beats config.json', async () => {
   const built = setup({ localConfig: { hour: 7 }, config: { hour: 19 } })
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.equal(state.body.config.hour, 19)
 })
 
 test('a corrupt config.json cannot stop the plugin from loading', async () => {
   const built = setup({ localConfigRaw: '{ this is not json' })
-  const state = await call(built, 'GET', '/dsh-daily/state')
+  const state = await call(built, 'GET', '/dsh-plugin-daily/state')
   assert.equal(state.status, 200)
   assert.equal(state.body.config.hour, 11)
 })
@@ -830,7 +830,7 @@ test('the shipped defaults carry no machine-specific paths', () => {
 test('with no local template configured the approval contract still describes the skeleton', async () => {
   const built = setup()
   await runAndWait(built)
-  await call(built, 'POST', '/dsh-daily/approve', { title: 'dsh-prepush-guard' })
+  await call(built, 'POST', '/dsh-plugin-daily/approve', { title: 'dsh-prepush-guard' })
   const text = built.createdFollowups[0].content[0].text
   assert.ok(text.includes('零依赖构建'))
   assert.ok(text.includes('cordis.patch.yml'))
@@ -868,7 +868,7 @@ test('the LLM request carries a producer-owned source kind, not the retired wrap
   await runAndWait(built)
   assert.ok(built.prompts.length >= 1, 'a model call must have happened')
   const source = built.prompts[0].messages[0].source
-  assert.equal(source.kind, 'plugin:daily')
+  assert.equal(source.kind, 'plugin:dsh-plugin-daily')
   assert.equal(source.kind === 'plugin', false, 'the retired wrapper is refused by v4')
   assert.equal(source.plugin, undefined, 'the wrapper field is gone')
   assert.equal(built.prompts[0].messages[0].id.length > 0, true, 'the message keeps its identity')

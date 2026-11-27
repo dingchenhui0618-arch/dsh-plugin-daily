@@ -112,7 +112,7 @@ test('buildProfileBrief tolerates completely empty input', () => {
 })
 
 test('loadProfileSources reports a machine with nothing configured as missing, not as an error', () => {
-  const home = mkdtempSync(join(tmpdir(), 'dsh-daily-profile-'))
+  const home = mkdtempSync(join(tmpdir(), 'dsh-plugin-daily-profile-'))
   const result = loadProfileSources({ dshHome: home, codexHome: home, profileName: 'desktop' })
   assert.deepEqual(result.sources, [])
   assert.deepEqual(result.installed, [])
@@ -120,7 +120,7 @@ test('loadProfileSources reports a machine with nothing configured as missing, n
 })
 
 test('loadProfileSources picks up a real profile directory', () => {
-  const home = mkdtempSync(join(tmpdir(), 'dsh-daily-profile-'))
+  const home = mkdtempSync(join(tmpdir(), 'dsh-plugin-daily-profile-'))
   mkdirSync(join(home, 'memories'), { recursive: true })
   writeFileSync(join(home, 'memories', 'memory_summary.md'), '画像内容')
   writeFileSync(join(home, 'AGENTS.md'), '约定内容')

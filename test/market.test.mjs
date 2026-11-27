@@ -46,7 +46,7 @@ function item(slug, extra) {
 }
 
 function tmpCachePath() {
-  return join(mkdtempSync(join(tmpdir(), 'dsh-daily-market-')), CACHE_FILE)
+  return join(mkdtempSync(join(tmpdir(), 'dsh-plugin-daily-market-')), CACHE_FILE)
 }
 
 /** A fetch double that records what it was asked for, when a recorder is given. */

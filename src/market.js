@@ -304,7 +304,7 @@ async function readUrl(url, timeoutMs, signal, fetchImpl) {
   try {
     const response = await assertResponse(await doFetch(url, {
       signal: controller === undefined ? signal : controller.signal,
-      headers: { accept: 'application/json', 'user-agent': 'dsh-daily' },
+      headers: { accept: 'application/json', 'user-agent': 'dsh-plugin-daily' },
     }))
     if (response.status !== 200) throw httpError('http-' + response.status, 'HTTP ' + response.status)
     const text = await bodyText(response)

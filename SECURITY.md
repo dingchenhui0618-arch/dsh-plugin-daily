@@ -1,8 +1,8 @@
 # 安全模型 / Security model
 
-这份文档说明 **dsh-daily** 每天读什么、把这些内容发给谁、写到哪里，以及你点「做这个」之后
+这份文档说明 **dsh-plugin-daily** 每天读什么、把这些内容发给谁、写到哪里，以及你点「做这个」之后
 会发生什么。它从实现（`src/host.js`、`src/market.js`、`src/profile.js`、`src/spawn.js`、
-`src/deliver.js`、`src/panel-api.js`）里读出来；**如果文档和代码不一致，以代码为准，
+`src/deliver.js`、`src/report.js`、`src/select.js`）里读出来；**如果文档和代码不一致，以代码为准，
 那说明这份文档是个 bug。**
 
 > 一句话：它每天 11:00 把**你的私人画像**（`~/.codex` 的记忆摘要、`~/.dsh/AGENTS.md`、
@@ -17,8 +17,8 @@
 | 表面 | 谁触发 | 这一层有没有鉴权 |
 | --- | --- | --- |
 | 每日定时器（默认 11:00，`hour`/`minute` 可配） | 宿主的 `timer` 服务 | 没有独立鉴权；到点就花一次模型调用 |
-| 面板路由 `/dsh-daily` | 能访问 DSH web server 的人 | **没有自己的 token**；边界是宿主 web server |
-| `POST /dsh-daily/approve` | 面板上的「做这个」 | 同上；没有二次确认，但要求匹配当天的候选 |
+| 面板路由 `/dsh-plugin-daily` | 能访问 DSH web server 的人 | **没有自己的 token**；边界是宿主 web server |
+| `POST /dsh-plugin-daily/approve` | 面板上的「做这个」 | 同上；没有二次确认，但要求匹配当天的候选 |
 | 新建会话 | 上面的 approve 动作 | 走宿主 `sessionController` 或 `agents`，用宿主自己的权限 |
 
 **视为不可信输入的**：
@@ -71,11 +71,11 @@
 - 响应必须是 JSON 且有非空 `items` 数组，否则当作"目录不可用"而不是半份数据；
 - 失败会退回本地语料（`corpus.csv`），两者都没有就报错，不编造候选。
 
-`POST /dsh-daily/market` 是唯一允许绕过缓存的路径——你点「刷新」时才会多发一次请求。
+`POST /dsh-plugin-daily/market` 是唯一允许绕过缓存的路径——你点「刷新」时才会多发一次请求。
 
 ## 点「做这个」到底做了什么
 
-`POST /dsh-daily/approve` → `approvalFor(body)` 在**当天的报告**里按 repo/标题找回条目
+`POST /dsh-plugin-daily/approve` → `approvalFor(body)` 在**当天的报告**里按 repo/标题找回条目
 → `spawnFor` → 新会话（`cwd = projectsRoot`），prompt 是 `src/deliver.js` 拼的契约：
 
 - 明确禁止 `gh repo fork`、禁止 clone 别人的仓库再改；
@@ -116,15 +116,15 @@
 
 ## 报告漏洞
 
-用 GitHub 的私密渠道：<https://github.com/dingchenhui0618-arch/dsh-daily/security/advisories/new>
+用 GitHub 的私密渠道：<https://github.com/dingchenhui0618-arch/dsh-plugin-daily/security/advisories/new>
 
 这是个人维护的项目，**不承诺响应时限**；但我会读、会修，修完会在提交信息里写清影响面。
 请不要把还在生效的问题直接发到公开 issue 里。
 
 ## 支持范围
 
-只维护 `main` 上的最新一版（当前 `0.3.0`，见 `package.json`），要求 DSH
+只维护 `main` 上的最新一版（当前 `0.4.0`，见 `package.json`），要求 DSH
 `>=0.2.1-rc.2 <0.3.0`，Node 用宿主自带的版本。
 
-> 注意：npm 上的 `dsh-daily`（`0.0.1`）**不是这个项目**，它的仓库指向别人；本仓库没有
+> 注意：npm 上的 `dsh-plugin-daily`（`0.0.1`）**不是这个项目**，它的仓库指向别人；本仓库没有
 > 发布到 npm。安装方式是把目录加进 profile。

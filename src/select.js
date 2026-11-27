@@ -1,5 +1,5 @@
 /**
- * Deterministic shortlist selection for the dsh-daily plugin survey.
+ * Deterministic shortlist selection for the dsh-plugin-daily plugin survey.
  *
  * Pure: same input, same output. No randomness, no Date, no I/O, and neither the
  * input array nor any entry object is mutated.

@@ -1,4 +1,4 @@
-// Client half of dsh-daily: the 日报 Tab in the conversation view.
+// Client half of dsh-plugin-daily: the 日报 Tab in the conversation view.
 //
 // Must stay CommonJS — the build wraps this in window.__ModuleLoader__.load()
 // and React is supplied by the harness (esbuild marks it external, and the
@@ -8,11 +8,11 @@ const React = require('react')
 const h = React.createElement
 const CSS = require('./client-css.cjs')
 
-const API = '/dsh-daily'
+const API = '/dsh-plugin-daily'
 const POLL_MS = 3000
 
 // One module-level poller shared by every mounted view. The host half owns the
-// truth; this side only renders what /dsh-daily/state says.
+// truth; this side only renders what /dsh-plugin-daily/state says.
 let snap = { data: null, error: '', at: 0 }
 const listeners = new Set()
 let timer = null
@@ -22,7 +22,7 @@ function emit() {
     try {
       fn(snap)
     } catch (error) {
-      if (typeof console !== 'undefined' && console.warn) console.warn('[dsh-daily] listener failed', error)
+      if (typeof console !== 'undefined' && console.warn) console.warn('[dsh-plugin-daily] listener failed', error)
     }
   })
 }
@@ -343,7 +343,7 @@ function apply(ctx) {
 
   ctx.effect(function () {
     const style = document.createElement('style')
-    style.dataset.plugin = 'dsh-daily'
+    style.dataset.plugin = 'dsh-plugin-daily'
     style.textContent = CSS
     document.head.appendChild(style)
     return function () { style.remove() }
@@ -361,7 +361,7 @@ function apply(ctx) {
     } catch (error) {
       disposeView = undefined
       if (typeof console !== 'undefined' && console.warn) {
-        console.warn('[dsh-daily] could not register the 日报 view', error)
+        console.warn('[dsh-plugin-daily] could not register the 日报 view', error)
       }
     }
     return typeof disposeView === 'function' ? disposeView : function () {}
@@ -369,7 +369,7 @@ function apply(ctx) {
 }
 
 module.exports = {
-  name: 'dsh-daily',
+  name: 'dsh-plugin-daily',
   inject: ['slots'],
   apply: apply,
   // Test seam only. The client half had no coverage at all, which is how the
