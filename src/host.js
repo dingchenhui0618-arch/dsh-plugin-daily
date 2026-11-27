@@ -350,11 +350,18 @@ export function apply(ctx, config, testServices) {
         id: 'daily-' + Date.now(),
         role: 'user',
         content: [{ type: 'text', text: prompt }],
-        // 这一条和 deliver.js 里那条不是一回事：这里的 source 只是**LLM 请求的
-        // 元数据**，不会进入会话的持久槽位，所以 v4 的那条 producer-owned 校验
-        // 不适用于它。实测（dsh-holdem 的 askAgent 用同样的形状）模型调用正常成功，
-        // 所以**故意保持原样**，不要"顺手"改它再引入一次无法验证的改动。
-        source: { kind: 'plugin', plugin: 'daily' },
+        // Producer-owned source kind. The retired `{ kind: 'plugin', plugin: … }`
+        // wrapper is refused by the v4 validator, which rejects any source whose
+        // `kind` is exactly `'plugin'` (`dsh-session-format-v3-to-v4`, both the
+        // message and developer-message checks); a plugin's own kind is
+        // `plugin:<name>`, which is also what the v3→v4 migration maps the old
+        // wrapper onto. DSH's own auxiliary caller uses the same shape
+        // (`dsh-session-title-llm` sends `{ kind: 'dsh-session-title-llm' }`).
+        //
+        // This message is an LLM REQUEST, not a session write, so nothing
+        // validated it here and the old wrapper worked by luck — the kind is
+        // still spelled the accepted way rather than left as a retired literal.
+        source: { kind: 'plugin:daily' },
       }],
       temperature: 0.3,
       maxTokens: cfg.maxTokens,
@@ -761,9 +768,28 @@ export function apply(ctx, config, testServices) {
   // being retried behind their back — retrying automatically could open a second
   // window for an item that already got one.
 
+  // `ctx.timeout()` hands back a DISPOSER, not an id. Cordis Timer registers the
+  // pending timer through `ctx.effect()` and returns the unregister function
+  // (`cordis-plugin-timer@1.2.0`; 1.1.x had the same shape), and the service
+  // mixes in only `timeout, interval, throttle, debounce, setTimeout, setInterval`
+  // — there is no `ctx.clearTimeout` at all.
+  //
+  // So the previous fallback was a silent no-op: it passed the disposer to Node's
+  // `clearTimeout`, which accepts a Timeout object (or nothing) and ignores any
+  // other value, so the timer was never cancelled. It stayed masked because the
+  // only caller of `disarm` with a live handle is unload, where disposing the
+  // plugin's context already clears every `ctx.effect` registration — the code
+  // only *looked* like it cancelled.
+  //
+  // Both contracts are honoured now: a returned function is called, and a runtime
+  // that still hands back an id goes through `ctx.clearTimeout` or the global.
   function disarm(t) {
-    if (t === undefined) return
+    if (t === undefined || t === null) return
     try {
+      if (typeof t === 'function') {
+        t()
+        return
+      }
       if (typeof ctx.clearTimeout === 'function') ctx.clearTimeout(t)
       else clearTimeout(t)
     } catch (error) {

@@ -109,6 +109,9 @@ function setup(options) {
   const listeners = []
   const timers = []
   const cleared = []
+  // Cordis Timer returns a disposer, not an id. Both contracts are stubbed so a
+  // test can prove the plugin calls whichever one the runtime actually returns.
+  const cancelled = []
   const prompts = []
   const followups = []
   let seq = 0
@@ -212,7 +215,23 @@ function setup(options) {
     effect: function (fn) { const dispose = fn(); effects.push(dispose); return function () {} },
     on: function (eventName, fn) { listeners.push({ name: eventName, fn: fn }); return function () {} },
     get: function (serviceName) { return services[serviceName] },
-    timeout: function (fn, ms) { seq = seq + 1; const id = seq; timers.push({ id: id, fn: fn, ms: ms }); return id },
+    // `cordis-plugin-timer` registers through ctx.effect and returns the
+    // unregister function; the id form is kept for the older assertions.
+    timeout: function (fn, ms) {
+      if (opts.timerReturnsDisposer === true) {
+        let alive = true
+        timers.push({ id: 'disposer', fn: fn, ms: ms })
+        return function () {
+          if (!alive) return
+          alive = false
+          cancelled.push(ms)
+        }
+      }
+      seq = seq + 1
+      const id = seq
+      timers.push({ id: id, fn: fn, ms: ms })
+      return id
+    },
     clearTimeout: function (id) { cleared.push(id) },
   }
 
@@ -241,7 +260,7 @@ function setup(options) {
 
   return {
     home: home, dataDir: dataDir, corpusPath: corpusPath, routes: routes, effects: effects,
-    listeners: listeners, timers: timers, cleared: cleared, prompts: prompts, followups: followups,
+    listeners: listeners, timers: timers, cleared: cleared, cancelled: cancelled, prompts: prompts, followups: followups,
     agent: agent, flags: flags, created: created, createdFollowups: createdFollowups,
     ctrlCreated: ctrlCreated, ctrlPrompted: ctrlPrompted,
   }
@@ -427,7 +446,7 @@ test('the model is called with the configured route and the editor system prompt
   assert.equal(call0.model, 'test-model')
   assert.equal(call0.reasoningEffort, 'medium')
   assert.ok(call0.system.includes('每日改进编辑'))
-  assert.equal(call0.messages[0].source.plugin, 'daily')
+  assert.equal(call0.messages[0].source.kind, 'plugin:daily')
 })
 
 test('an unreadable model route surfaces as lastError, not a crash', async () => {
@@ -826,4 +845,31 @@ test('unloading disposes the timer and the route', async () => {
   }
   assert.ok(built.cleared.length >= 1, 'timer handles must be cleared on unload')
   assert.equal(built.routes[0].disposed, true, 'the route must be disposed on unload')
+})
+
+test('a timer handle that is a disposer is called, not passed to clearTimeout', async () => {
+  // The live Cordis Timer returns the ctx.effect disposer and exposes no
+  // `ctx.clearTimeout` at all, so passing it to Node's clearTimeout is a silent
+  // no-op — the timer would keep running after the plugin said it cancelled it.
+  const built = setup({ timerReturnsDisposer: true })
+  assert.ok(built.timers.length >= 1)
+  for (const dispose of built.effects) {
+    if (typeof dispose === 'function') dispose()
+  }
+  assert.ok(built.cancelled.length >= 1, 'the returned disposer must be invoked on unload')
+  assert.equal(built.cleared.length, 0, 'nothing may be handed to clearTimeout on the disposer contract')
+})
+
+test('the LLM request carries a producer-owned source kind, not the retired wrapper', async () => {
+  // v4 refuses a source whose `kind` is exactly 'plugin'; a plugin's own kind is
+  // `plugin:<name>`. Nothing validates an LLM request message, which is why the
+  // retired wrapper could survive here unnoticed.
+  const built = setup()
+  await runAndWait(built)
+  assert.ok(built.prompts.length >= 1, 'a model call must have happened')
+  const source = built.prompts[0].messages[0].source
+  assert.equal(source.kind, 'plugin:daily')
+  assert.equal(source.kind === 'plugin', false, 'the retired wrapper is refused by v4')
+  assert.equal(source.plugin, undefined, 'the wrapper field is gone')
+  assert.equal(built.prompts[0].messages[0].id.length > 0, true, 'the message keeps its identity')
 })

@@ -195,6 +195,29 @@ POST /dsh-daily/approve            { title } 按项目名批准（改进项或�
 POST /dsh-daily/skip               { repo } 不再出现
 ```
 
+## 运行时兼容
+
+声明 `engines.dsh: ">=0.2.1-rc.2 <0.3.0"`，宿主升级时会按它自己判定。v0.3.1 按 **DSH 0.2.2-rc.1** 的源码逐条核对过这个插件用到的每一个接口（不是只看版本号对得上）：
+
+| 用到的接口 | 0.2.2-rc.1 现状 |
+| --- | --- |
+| `inject: ['timer','webServer']`、`ctx.effect`、`ctx.on`、`ctx.get(name)` | 不变 |
+| `ctx.timeout(fn, delay)` | **返回 disposer，不是 id**；服务只 mixin `timeout/interval/throttle/debounce/setTimeout/setInterval`，**没有 `ctx.clearTimeout`** |
+| `ctx.webServer.register({ kind:'prefix', path, handler })` | 不变（`kind` 必填；注意 0.2.2 起 webserver 的 `host` 只接受本地接口的具体字面量，不再接受 `0.0.0.0`） |
+| `llm.stream({ provider, model, system, messages, temperature, maxTokens, reasoningEffort })` | 不变；新增的 `purpose` 是可选 |
+| `agentDefaultModel.currentSelection()` | 不变 |
+| `sessionController.create/prompt/rename` | 不变；`prompt(request, signal)` 仍然**必须**传 `AbortSignal`（内部对其不做可选链） |
+| `agents.create({ cwd, sessionId, model })` + `agent.followup(message)` | 不变；`sessionId` 仍必须与 agent id 一致 |
+| `sessions.get(id)`、`sessionTitle.rename(session, title)`、`workspaceRegistry.get/list/attachSession` | 不变 |
+| 消息 `source` | **已弃用的 `{ kind:'plugin', plugin:'x' }` 包装被 v4 校验直接拒**（校验条件是 `kind !== 'plugin'`）；现行写法是产生方自己的 kind：`plugin:<name>` / `user` / `dsh-<pkg>` |
+
+v0.3.1 修的两处：
+
+- **`ctx.timeout` 的取消从来是空操作。** 拿到的 disposer 被传给了 Node 的 `clearTimeout`，而它只认 Timeout 对象，对函数静默忽略；`ctx.clearTimeout` 也确实不存在。现在直接调用 disposer（同时兼容返回 id 的宿主）。
+- **LLM 请求消息还带着已弃用的 source 包装。** 这条只用于模型调用、不进会话，所以没有被校验，也没坏——但它是该被换掉的旧字面量。现行形状是 `{ kind: 'plugin:daily' }`，和 v3→v4 迁移的映射结果、以及 DSH 自己的辅助调用（`dsh-session-title-llm`）一致。请求路径只对 assistant 消息读 `source`，所以这处改动对模型调用是中性行为。
+
+`appendPluginRecord`、`agent/request`、`snapshotEvents`/`eventAt`/`ownEvents`、`tools.resolve/executable`、旧 PTC 包名——这些在 0.2.2 里被改动或弃用的接口，本插件都没用（全量扫描零命中）。
+
 ## 容错姿态
 
 这个插件任何一处坏掉都不该拖垮 harness，所以：读不到语料、模型路由不可用、模型返回的不是 JSON、stream 以 `finish{kind:'error'}` 结束、agent 正忙——全部降级成界面上的一行状态，不抛异常。`webServer.register` 失败也只是没有 HTTP 面，host 半区和定时器照常工作。缺的画像来源会显式列在 `status`/报告里，而不是悄悄生成一份泛泛的日报。
@@ -224,7 +247,7 @@ POST /dsh-daily/skip               { repo } 不再出现
 ## 开发
 
 ```sh
-node --test          # 200 个测试
+node --test          # 202 个测试
 node scripts/build.mjs
 node scripts/verify-market.mjs   # 需要联网：拿真实目录复核热度排序
 ```
