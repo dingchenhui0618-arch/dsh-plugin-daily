@@ -5,7 +5,7 @@
  * 为什么需要它：README 要真实渲染的界面截图，但真实宿主页面里有会话标题、cwd、
  * 命令和对话正文，那些是使用者的私有数据。这个脚本把 lib/client.js（构建产物，
  * 未经改动）挂到页面上，用桩 ctx 接住 apply() 里的 effect / slots 注册，再把
- * window.fetch 换成返回脱敏后的 /dsh-daily/state 快照——所以页面里渲染的是
+ * window.fetch 换成返回脱敏后的 /dsh-plugin-daily/state 快照——所以页面里渲染的是
  * 当前实现的 React 组件和它自己的 CSS，不是手画稿。
  *
  * 不跑 build（src 可能正在改）：直接读现成的 lib/client.js。
@@ -206,7 +206,7 @@ const BOOT_JS = String.raw`(function () {
     showError('unhandledrejection: ' + String((event && event.reason) || ''))
   })
 
-  // 快照读取与「构造状态」只在这里做：面板仍然只认 /dsh-daily/state 的形状。
+  // 快照读取与「构造状态」只在这里做：面板仍然只认 /dsh-plugin-daily/state 的形状。
   var state = JSON.parse(document.getElementById('daily-state').textContent)
   if (variant === 'truncated') {
     // 构造：真实快照没有截断，这里显式打开，用来展示琥珀色提示的形态。
@@ -241,7 +241,7 @@ const BOOT_JS = String.raw`(function () {
     },
   }
 
-  // 产物 entry.id 是 package.json 的 name，模块导出名也可能随版本变（dsh-daily 或
+  // 产物 entry.id 是 package.json 的 name，模块导出名也可能随版本变（dsh-plugin-daily 或
   // dsh-plugin-daily），所以按「有 apply()」找，不写死任何一个名字。
   var entries = window.__ModuleLoader__.entries
   var exports = null
@@ -297,7 +297,7 @@ function buildHtml({ client, state, reactRuntime }) {
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<meta name="color-scheme" content="light dark">',
-    '<title>dsh-daily · 日报面板（真实构建产物 + 脱敏快照）</title>',
+    '<title>dsh-plugin-daily · 日报面板（真实构建产物 + 脱敏快照）</title>',
     '<style>' + SHELL_CSS + '</style>',
     '</head>',
     '<body>',

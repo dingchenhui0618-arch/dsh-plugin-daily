@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>dsh-daily · 日报面板（真实构建产物 + 脱敏快照）</title>
+<title>dsh-plugin-daily · 日报面板（真实构建产物 + 脱敏快照）</title>
 <style>
 /* 演示壳只负责「对话视图内容区」：整页背景 + 宿主一致的内边距。
    页签栏、侧边栏不伪造 —— 真实标签拿不到，编一个就是造假。 */
@@ -17636,7 +17636,7 @@ module.exports = {
     showError('unhandledrejection: ' + String((event && event.reason) || ''))
   })
 
-  // 快照读取与「构造状态」只在这里做：面板仍然只认 /dsh-daily/state 的形状。
+  // 快照读取与「构造状态」只在这里做：面板仍然只认 /dsh-plugin-daily/state 的形状。
   var state = JSON.parse(document.getElementById('daily-state').textContent)
   if (variant === 'truncated') {
     // 构造：真实快照没有截断，这里显式打开，用来展示琥珀色提示的形态。
@@ -17671,7 +17671,7 @@ module.exports = {
     },
   }
 
-  // 产物 entry.id 是 package.json 的 name，模块导出名也可能随版本变（dsh-daily 或
+  // 产物 entry.id 是 package.json 的 name，模块导出名也可能随版本变（dsh-plugin-daily 或
   // dsh-plugin-daily），所以按「有 apply()」找，不写死任何一个名字。
   var entries = window.__ModuleLoader__.entries
   var exports = null
